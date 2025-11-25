@@ -16,28 +16,18 @@ class ReadLogRepository extends ServiceEntityRepository
         parent::__construct($registry, ReadLog::class);
     }
 
-//    /**
-//     * @return ReadLog[] Returns an array of ReadLog objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('r.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    
+    public function findByFinishDates(string $startDate, string $finishDate): array
+    {
+        $result = $this->createQueryBuilder('r')
+            ->andWhere('r.finishDate >= :startDate')
+            ->andWhere('r.finishDate <= :finishDate')
+            ->setParameter('startDate', new \DateTime($startDate))
+            ->setParameter('finishDate', new \DateTime($finishDate))
+            ->orderBy('r.finishDate', 'ASC')
+            ->getQuery()
+            ->getResult();
 
-//    public function findOneBySomeField($value): ?ReadLog
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        return $result;
+    }
 }

@@ -14,20 +14,22 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Delete;
+use App\State\ReadLogsStateProvider;
 
 #[ORM\Entity(repositoryClass: ReadLogRepository::class)]
 #[ApiResource(
-    normalizationContext: ['groups' => ['readLog:read']],
-    operations: [
-        new GetCollection(uriTemplate: '/readLogs'),
-        new Post(uriTemplate: '/readLog'),
-        new Get(uriTemplate: '/readLog/{id}'),
-        new Patch(uriTemplate: '/readLog/{id}'),
-        new Delete(uriTemplate: '/readLog/{id}')
-    ],
+    normalizationContext: ['groups' => ['readLog:read']]
 )]
-#[ApiFilter(Filter\SearchFilter::class, properties: ['Book.title' => 'partial'])]
-#[ApiFilter(Filter\RangeFilter::class, properties: ['startDate', 'finishDate'])]
+#[GetCollection(uriTemplate: '/readLogs', provider: ReadLogsStateProvider::class)]
+#[Post(uriTemplate: '/readLog')]
+#[Get(uriTemplate: '/readLog/{id}')]
+#[Patch(uriTemplate: '/readLog/{id}')]
+#[Delete(uriTemplate: '/readLog/{id}')]
+#[ApiFilter(Filter\SearchFilter::class, properties: [
+    'Book.title' => 'partial',
+    'startDate' => 'partial',
+    'finishDate' => 'partial',
+])]
 class ReadLog
 {
     #[ORM\Id]
