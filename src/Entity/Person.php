@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\PersonRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PersonRepository::class)]
@@ -20,6 +22,17 @@ class Person
 
     #[ORM\Column(length: 200)]
     private ?string $fullName = null;
+
+    /**
+     * @var Collection<int, ReadLog>
+     */
+    #[ORM\OneToMany(targetEntity: ReadLog::class, mappedBy: 'Reader')]
+    private Collection $readLogs;
+
+    public function __construct()
+    {
+        $this->readLogs = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -46,6 +59,36 @@ class Person
     public function setFullName(string $fullName): static
     {
         $this->fullName = $fullName;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ReadLog>
+     */
+    public function getReadLogs(): Collection
+    {
+        return $this->readLogs;
+    }
+
+    public function addReadLog(ReadLog $readLog): static
+    {
+        if (!$this->readLogs->contains($readLog)) {
+            $this->readLogs->add($readLog);
+            $readLog->setReader($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReadLog(ReadLog $readLog): static
+    {
+        if ($this->readLogs->removeElement($readLog)) {
+            // set the owning side to null (unless already changed)
+            if ($readLog->getReader() === $this) {
+                $readLog->setReader(null);
+            }
+        }
 
         return $this;
     }

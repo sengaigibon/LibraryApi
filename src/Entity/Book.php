@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\BookRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -30,6 +32,17 @@ class Book
 
     #[ORM\Column]
     private ?bool $isReference = null;
+
+    /**
+     * @var Collection<int, ReadLog>
+     */
+    #[ORM\OneToMany(targetEntity: ReadLog::class, mappedBy: 'Book')]
+    private Collection $readLogs;
+
+    public function __construct()
+    {
+        $this->readLogs = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -92,6 +105,36 @@ class Book
     public function setIsReference(bool $isReference): static
     {
         $this->isReference = $isReference;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ReadLog>
+     */
+    public function getReadLogs(): Collection
+    {
+        return $this->readLogs;
+    }
+
+    public function addReadLog(ReadLog $readLog): static
+    {
+        if (!$this->readLogs->contains($readLog)) {
+            $this->readLogs->add($readLog);
+            $readLog->setBook($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReadLog(ReadLog $readLog): static
+    {
+        if ($this->readLogs->removeElement($readLog)) {
+            // set the owning side to null (unless already changed)
+            if ($readLog->getBook() === $this) {
+                $readLog->setBook(null);
+            }
+        }
 
         return $this;
     }
