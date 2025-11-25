@@ -6,34 +6,56 @@ use ApiPlatform\Metadata\ApiResource;
 use App\Repository\ReadLogRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Delete;
 
 #[ORM\Entity(repositoryClass: ReadLogRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    normalizationContext: ['groups' => ['readLog:read']],
+    operations: [
+        new GetCollection(uriTemplate: '/readLogs'),
+        new Post(uriTemplate: '/readLog'),
+        new Get(uriTemplate: '/readLog/{id}'),
+        new Patch(uriTemplate: '/readLog/{id}'),
+        new Delete(uriTemplate: '/readLog/{id}')
+    ],
+)]
 class ReadLog
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['readLog:read'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'readLogs')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['readLog:read'])]
     private ?Book $Book = null;
 
     #[ORM\ManyToOne(inversedBy: 'readLogs')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['readLog:read'])]
     private ?Person $Reader = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    #[Groups(['readLog:read'])]
     private ?\DateTime $startDate = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    #[Groups(['readLog:read'])]
     private ?\DateTime $finishDate = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['readLog:read'])]
     private ?int $rating = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(['readLog:read'])]
     private ?string $notes = null;
 
     public function getId(): ?int
