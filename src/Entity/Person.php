@@ -7,7 +7,7 @@ use App\Repository\PersonRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PersonRepository::class)]
-#[ApiResource]
+#[ApiResource(shortName: 'Reader')]
 class Person
 {
     #[ORM\Id]
