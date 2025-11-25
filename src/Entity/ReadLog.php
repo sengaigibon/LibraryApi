@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter;
 use App\Repository\ReadLogRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -24,6 +26,8 @@ use ApiPlatform\Metadata\Delete;
         new Delete(uriTemplate: '/readLog/{id}')
     ],
 )]
+#[ApiFilter(Filter\SearchFilter::class, properties: ['Book.title' => 'partial'])]
+#[ApiFilter(Filter\RangeFilter::class, properties: ['startDate', 'finishDate'])]
 class ReadLog
 {
     #[ORM\Id]
