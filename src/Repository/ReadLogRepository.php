@@ -17,17 +17,32 @@ class ReadLogRepository extends ServiceEntityRepository
     }
 
     
-    public function findByFinishDates(string $startDate, string $finishDate): array
+    public function findByDates(string $startDateAfter, string $startDateBefore, string $finishDateAfter, string $finishDateBefore): array
     {
-        $result = $this->createQueryBuilder('r')
-            ->andWhere('r.finishDate >= :startDate')
-            ->andWhere('r.finishDate <= :finishDate')
-            ->setParameter('startDate', new \DateTime($startDate))
-            ->setParameter('finishDate', new \DateTime($finishDate))
-            ->orderBy('r.finishDate', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $query = $this->createQueryBuilder('r');
 
-        return $result;
+        if ($startDateAfter) {
+            $query->andWhere('r.startDate >= :startDateAfter')
+                  ->setParameter('startDateAfter', new \DateTime($startDateAfter));
+        }
+
+        if ($startDateBefore) {
+            $query->andWhere('r.startDate <= :startDateBefore')
+                  ->setParameter('startDateBefore', new \DateTime($startDateBefore));
+        }
+
+        if ($finishDateAfter) {
+            $query->andWhere('r.finishDate >= :finishDateAfter')
+                  ->setParameter('finishDateAfter', new \DateTime($finishDateAfter));
+        }
+
+        if ($finishDateBefore) {
+            $query->andWhere('r.finishDate <= :finishDateBefore')
+                  ->setParameter('finishDateBefore', new \DateTime($finishDateBefore));
+        }
+
+        return $query->orderBy('r.finishDate', 'ASC')
+                     ->getQuery()
+                     ->getResult();
     }
 }

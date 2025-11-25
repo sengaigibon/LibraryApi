@@ -20,17 +20,31 @@ class ReadLogsStateProvider implements ProviderInterface
         $filterStartDate = $context['filters']['startDate'] ?? null;
         $filterFinishDate = $context['filters']['finishDate'] ?? null;
 
-        if ($filterFinishDate) {
-            $startDate = $filterFinishDate['after'] ?? self::DEFAUL_INITIAL_DATE;
-            $finishDate = $filterFinishDate['before'] ?? date('Y-m-d', time());
 
-            if ($startDate > $finishDate) {
-                throw new Exception("Wrong arguments");
+        if ($filterStartDate) {
+            $startDateAfter = $filterStartDate['after'] ?? self::DEFAUL_INITIAL_DATE;
+            $startDateBefore = $filterStartDate['before'] ?? date('Y-m-d', time());
+
+            if ($startDateAfter > $startDateBefore) {
+                throw new Exception("Wrong startDate arguments");
             }
+        }
 
-            $collection = $this->logsRepo->findByFinishDates(
-                $startDate,
-                $finishDate
+        if ($filterFinishDate) {
+            $finishDateAfter = $filterFinishDate['after'] ?? self::DEFAUL_INITIAL_DATE;
+            $finishDateBefore = $filterFinishDate['before'] ?? date('Y-m-d', time());
+
+            if ($finishDateAfter > $finishDateBefore) {
+                throw new Exception("Wrong finishDate arguments");
+            }
+        } 
+
+        if ($filterStartDate || $filterFinishDate) {
+            $collection = $this->logsRepo->findByDates(
+                $startDateAfter ?? '',
+                $startDateBefore ?? '',
+                $finishDateAfter ?? '',
+                $finishDateBefore ?? ''
             );
         } else {
             $collection = $this->logsRepo->findAll();
